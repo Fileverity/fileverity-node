@@ -1,0 +1,54 @@
+{
+  "name": "fileverity",
+  "version": "0.1.0",
+  "description": "Official Node.js and TypeScript library for the Fileverity API: AI text, image and voice detection, image verification and document fraud checks.",
+  "keywords": [
+    "fileverity",
+    "ai-detection",
+    "ai-text-detection",
+    "ai-image-detection",
+    "deepfake-detection",
+    "ai-voice-detection",
+    "document-verification",
+    "document-fraud",
+    "image-forensics",
+    "plagiarism",
+    "api",
+    "sdk"
+  ],
+  "homepage": "https://fileverity.com/en/docs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Fileverity/fileverity-node.git"
+  },
+  "bugs": "https://github.com/Fileverity/fileverity-node/issues",
+  "license": "MIT",
+  "author": "Entogo Inc. <hello@fileverity.com> (https://fileverity.com)",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "schema": "openapi-typescript https://api.fileverity.com/v1/openapi.json -o src/schema.ts",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "prepublishOnly": "npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "openapi-typescript": "^7.13.0",
+    "typescript": "^5.9.0"
+  }
+}
