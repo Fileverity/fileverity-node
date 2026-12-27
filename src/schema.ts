@@ -467,6 +467,8 @@ export interface components {
         DocumentSummary: {
             /** @constant */
             kind: "docpro";
+            /** @description `general`, or the recognized document type whose own checks ran in addition to the general checks: `equifax_ca`, `cra_noa`, `cra_assessment_print`, `cra_t4_print`, `cra_proof_of_income`, `ca_t4`, `ca_pay_stub`, `ca_rbc_statement`, `ca_td_statement`, `ca_gst_invoice`, `ca_corp_noa`, `ca_federal_certificate`, `ca_ontario_incorporation`, `us_w2`, `us_1040`, `us_pay_stub`, `us_cp575`, `us_ssa_letter`, `us_w9`, `us_acord25`, `us_941`, `uk_p60`, `uk_p45`, `uk_payslip`, `uk_sa302`, `uk_tax_year_overview`, `uk_bank_statement`, `uk_vat_invoice`, `uk_vat_certificate`, `uk_incorporation`, `uk_cis_statement`, `au_payslip`, `au_ato_noa`, `au_centrelink_income_statement`, `au_centrelink_statement`, `resume`. More types can be added. Absent on older analyses. */
+            document_type?: string;
             /**
              * @description Risk level, L0 to L5.
              * @enum {unknown}
@@ -702,8 +704,11 @@ export interface components {
             }[];
             /** @description The result for the document's text. */
             text?: {
-                /** @enum {unknown} */
-                status?: "evaluated" | "insufficient_text" | "unsupported_language" | "no_text";
+                /**
+                 * @description not_applicable when the document was recognized as a form, statement, notice or certificate (profileChecks.profile other than resume): its wording comes from the issuer, so the writing analysis does not apply.
+                 * @enum {unknown}
+                 */
+                status?: "evaluated" | "insufficient_text" | "unsupported_language" | "no_text" | "not_applicable";
                 /**
                  * @description Present when status is evaluated.
                  * @enum {unknown}
@@ -812,10 +817,10 @@ export interface components {
                 /** @description SHA-256 of the quoted changes. */
                 contentSha256?: string;
             };
-            /** @description Type-specific checks for recognized Equifax Canada reports, CRA documents and résumés. Résumé date checks compare statements inside the file. External checks require separate authorization. Compared values appear in the PDF while evidence is available. */
+            /** @description Checks written for a recognized document type, such as credit reports, tax forms and notices, payslips, bank statements and résumés. They run in addition to the general checks, whose results are in the other fields of the report. Résumé date checks compare statements inside the file. External checks require separate authorization. Compared values appear in the PDF while evidence is available. */
             profileChecks?: {
-                /** @enum {string} */
-                profile?: "equifax_ca" | "cra_noa" | "cra_assessment_print" | "cra_t4_print" | "cra_proof_of_income" | "resume";
+                /** @description The recognized document type: `equifax_ca`, `cra_noa`, `cra_assessment_print`, `cra_t4_print`, `cra_proof_of_income`, `ca_t4`, `ca_pay_stub`, `ca_rbc_statement`, `ca_td_statement`, `ca_gst_invoice`, `ca_corp_noa`, `ca_federal_certificate`, `ca_ontario_incorporation`, `us_w2`, `us_1040`, `us_pay_stub`, `us_cp575`, `us_ssa_letter`, `us_w9`, `us_acord25`, `us_941`, `uk_p60`, `uk_p45`, `uk_payslip`, `uk_sa302`, `uk_tax_year_overview`, `uk_bank_statement`, `uk_vat_invoice`, `uk_vat_certificate`, `uk_incorporation`, `uk_cis_statement`, `au_payslip`, `au_ato_noa`, `au_centrelink_income_statement`, `au_centrelink_statement`, `resume`. More types can be added. */
+                profile?: string;
                 /** @description Résumé claim categories identified for independent follow-up. No external verification has been performed. */
                 verification?: ("employment" | "education" | "credentials" | "projects")[];
                 /** @enum {string} */
@@ -847,6 +852,8 @@ export interface components {
                 };
                 /** @description SHA-256 of the compared values. */
                 contentSha256?: string;
+                /** @description SHA-256 of the values printed under passed checks, present when a passed check shows values. */
+                notesSha256?: string;
             };
             /** @description The edit history of the file, or null when it was not examined. */
             structure?: {

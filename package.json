@@ -1,6 +1,6 @@
 {
   "name": "fileverity",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Official Node.js and TypeScript library for the Fileverity API: AI text, image and voice detection, image verification and document fraud checks.",
   "keywords": [
     "fileverity",

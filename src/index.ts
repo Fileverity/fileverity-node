@@ -18,7 +18,7 @@ export type Balance = Schemas["Balance"];
 export type WebhookEvent = Schemas["Event"];
 export type Language = "en" | "fr" | "de" | "es" | "zh" | "vi" | "ar";
 
-export const VERSION = "0.1.0";
+export const VERSION = "0.1.1";
 
 export type FileInput = string | URL | Blob | Uint8Array | ArrayBuffer;
 export type FileOptions = { filename?: string; contentType?: string };
