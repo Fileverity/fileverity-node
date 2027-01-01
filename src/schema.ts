@@ -467,7 +467,7 @@ export interface components {
         DocumentSummary: {
             /** @constant */
             kind: "docpro";
-            /** @description `general`, or the recognized document type whose own checks ran in addition to the general checks: `equifax_ca`, `cra_noa`, `cra_assessment_print`, `cra_t4_print`, `cra_proof_of_income`, `ca_t4`, `ca_pay_stub`, `ca_rbc_statement`, `ca_td_statement`, `ca_gst_invoice`, `ca_corp_noa`, `ca_federal_certificate`, `ca_ontario_incorporation`, `us_w2`, `us_1040`, `us_pay_stub`, `us_cp575`, `us_ssa_letter`, `us_w9`, `us_acord25`, `us_941`, `uk_p60`, `uk_p45`, `uk_payslip`, `uk_sa302`, `uk_tax_year_overview`, `uk_bank_statement`, `uk_vat_invoice`, `uk_vat_certificate`, `uk_incorporation`, `uk_cis_statement`, `au_payslip`, `au_ato_noa`, `au_centrelink_income_statement`, `au_centrelink_statement`, `resume`. More types can be added. Absent on older analyses. */
+            /** @description `general`, or the recognized document type whose own checks ran in addition to the general checks: `equifax_ca`, `cra_noa`, `cra_assessment_print`, `cra_t4_print`, `cra_proof_of_income`, `ca_t4`, `ca_pay_stub`, `ca_rbc_statement`, `ca_td_statement`, `ca_gst_invoice`, `ca_corp_noa`, `ca_federal_certificate`, `ca_ontario_incorporation`, `us_w2`, `us_1040`, `us_pay_stub`, `us_cp575`, `us_ssa_letter`, `us_w9`, `us_acord25`, `us_941`, `uk_p60`, `uk_p45`, `uk_payslip`, `uk_sa302`, `uk_tax_year_overview`, `uk_bank_statement`, `uk_vat_invoice`, `uk_vat_certificate`, `uk_incorporation`, `uk_cis_statement`, `au_payslip`, `au_ato_noa`, `au_centrelink_income_statement`, `au_centrelink_statement`, `bank_statement`, `invoice`, `bank_change_notice`, `utility_bill`, `employment_letter`, `receipt`, `resume`. More types can be added. Absent on older analyses. */
             document_type?: string;
             /**
              * @description Risk level, L0 to L5.
@@ -705,7 +705,7 @@ export interface components {
             /** @description The result for the document's text. */
             text?: {
                 /**
-                 * @description not_applicable when the document was recognized as a form, statement, notice or certificate (profileChecks.profile other than resume): its wording comes from the issuer, so the writing analysis does not apply.
+                 * @description not_applicable when the document was recognized as a form, statement, notice or certificate (profileChecks.profile other than resume, employment_letter and bank_change_notice): its wording comes from the issuer, so the writing analysis does not apply.
                  * @enum {unknown}
                  */
                 status?: "evaluated" | "insufficient_text" | "unsupported_language" | "no_text" | "not_applicable";
@@ -750,12 +750,12 @@ export interface components {
                     }[];
                 } | null;
             };
-            /** @description The embedded photos and graphics, numbered in document order. */
+            /** @description The embedded photos, graphics and scanned pages, numbered in document order. */
             images?: {
                 n?: number;
                 pages?: number[];
                 /** @enum {unknown} */
-                kind?: "photo" | "graphic";
+                kind?: "photo" | "graphic" | "scan";
                 width?: number;
                 height?: number;
                 /** @enum {unknown} */
@@ -766,7 +766,7 @@ export interface components {
                 ai?: "labelled" | "very_likely" | "suspected" | "possible" | "local" | "possible_local" | "low" | "very_low" | "not_evaluated" | null;
                 /** @enum {unknown} */
                 edit?: "detected" | "suspected" | "suspected_record" | "review" | "generative" | "minor" | "none" | "not_applicable" | "out_of_scope" | "not_evaluated" | null;
-                /** @description The detail behind the AI answer for a photo that received the full analysis: signals, regions, candidates and limits, as in an image detection. Region coordinates are fractions of the image width and height. Absent for photos that received the AI-generation check only and on reports issued before this field existed. */
+                /** @description The detail behind the AI answer for a photo or scanned page that received the full analysis: signals, regions, candidates and limits, as in an image detection. Region coordinates are fractions of the image width and height. Absent for images that received the AI-generation check only and on reports issued before this field existed. */
                 insight?: Record<string, never>;
             }[];
             /** @description Optional coverage of document checks. For `pdf_visual`, `counts.matched` and `counts.mismatches` count comparisons against the visible page. Unchecked candidates are not matches. */
@@ -808,6 +808,25 @@ export interface components {
                     contentIntact?: boolean | null;
                     trusted?: boolean;
                     permitted?: boolean | null;
+                    /**
+                     * @description Present when the entry is a document timestamp rather than a signer's signature.
+                     * @enum {unknown}
+                     */
+                    kind?: "timestamp";
+                    /** @description Subject name of the signing certificate, when its chain reaches a trusted root. */
+                    signer?: string;
+                    /** @description Trusted root or trust service the certificate chain reaches. */
+                    anchor?: string;
+                    /**
+                     * @description `eu`: EU trusted lists. `roots`: the Fileverity root store.
+                     * @enum {unknown}
+                     */
+                    list?: "eu" | "roots";
+                    /**
+                     * @description `timestamp`: certificate and revocation status checked for the signing time proven by a trusted timestamp. `current`: checked at the time of the report. `unchecked`: revocation status could not be checked, so the signer is not confirmed. `revoked`: the certificate authority has revoked the certificate.
+                     * @enum {unknown}
+                     */
+                    basis?: "timestamp" | "current" | "unchecked" | "revoked";
                 }[];
             };
             /** @description Present when text changes between saved versions were quoted. The quoted text itself is document content: it appears in the PDF report while evidence is kept and is not part of this object. */
@@ -819,7 +838,7 @@ export interface components {
             };
             /** @description Checks written for a recognized document type, such as credit reports, tax forms and notices, payslips, bank statements and résumés. They run in addition to the general checks, whose results are in the other fields of the report. Résumé date checks compare statements inside the file. External checks require separate authorization. Compared values appear in the PDF while evidence is available. */
             profileChecks?: {
-                /** @description The recognized document type: `equifax_ca`, `cra_noa`, `cra_assessment_print`, `cra_t4_print`, `cra_proof_of_income`, `ca_t4`, `ca_pay_stub`, `ca_rbc_statement`, `ca_td_statement`, `ca_gst_invoice`, `ca_corp_noa`, `ca_federal_certificate`, `ca_ontario_incorporation`, `us_w2`, `us_1040`, `us_pay_stub`, `us_cp575`, `us_ssa_letter`, `us_w9`, `us_acord25`, `us_941`, `uk_p60`, `uk_p45`, `uk_payslip`, `uk_sa302`, `uk_tax_year_overview`, `uk_bank_statement`, `uk_vat_invoice`, `uk_vat_certificate`, `uk_incorporation`, `uk_cis_statement`, `au_payslip`, `au_ato_noa`, `au_centrelink_income_statement`, `au_centrelink_statement`, `resume`. More types can be added. */
+                /** @description The recognized document type: `equifax_ca`, `cra_noa`, `cra_assessment_print`, `cra_t4_print`, `cra_proof_of_income`, `ca_t4`, `ca_pay_stub`, `ca_rbc_statement`, `ca_td_statement`, `ca_gst_invoice`, `ca_corp_noa`, `ca_federal_certificate`, `ca_ontario_incorporation`, `us_w2`, `us_1040`, `us_pay_stub`, `us_cp575`, `us_ssa_letter`, `us_w9`, `us_acord25`, `us_941`, `uk_p60`, `uk_p45`, `uk_payslip`, `uk_sa302`, `uk_tax_year_overview`, `uk_bank_statement`, `uk_vat_invoice`, `uk_vat_certificate`, `uk_incorporation`, `uk_cis_statement`, `au_payslip`, `au_ato_noa`, `au_centrelink_income_statement`, `au_centrelink_statement`, `bank_statement`, `invoice`, `bank_change_notice`, `utility_bill`, `employment_letter`, `receipt`, `resume`. More types can be added. */
                 profile?: string;
                 /** @description Résumé claim categories identified for independent follow-up. No external verification has been performed. */
                 verification?: ("employment" | "education" | "credentials" | "projects")[];
@@ -863,6 +882,12 @@ export interface components {
                 /** @description Total observed decreases in page count across retained revisions. Omitted when unavailable. */
                 removedPages?: number;
                 signatures?: number;
+                /** @description Whether a signature reaches the end of the file, so that nothing was saved after it. */
+                signedCovers?: boolean;
+                /** @description Pages whose content changed after a signature was applied. */
+                signedChanged?: number[];
+                /** @description Present and true when the pages show a signature mark while the file carries no digital signature. */
+                signatureMark?: boolean;
                 /** @description The saved versions still present in the file, oldest first; the last entry is the file as received. Present only when there is more than one. */
                 history?: {
                     n?: number;
@@ -1662,8 +1687,8 @@ export interface operations {
                      *       "content_type": "image/jpeg",
                      *       "status": "uploaded",
                      *       "livemode": true,
-                     *       "created": 1793700000,
-                     *       "expires_at": 1793786400
+                     *       "created": 1798452000,
+                     *       "expires_at": 1798538400
                      *     }
                      */
                     "application/json": components["schemas"]["File"];
@@ -1807,8 +1832,8 @@ export interface operations {
                      *       "content_type": "image/jpeg",
                      *       "status": "uploaded",
                      *       "livemode": true,
-                     *       "created": 1793700000,
-                     *       "expires_at": 1793786400
+                     *       "created": 1798452000,
+                     *       "expires_at": 1798538400
                      *     }
                      */
                     "application/json": components["schemas"]["File"];
@@ -1984,7 +2009,7 @@ export interface operations {
                      *         {
                      *           "id": "an_8Hk2pQ4vN9sL1xR7cW3mY6zB",
                      *           "object": "analysis",
-                     *           "created": 1793700120,
+                     *           "created": 1798452120,
                      *           "model": "vereye-2-2026-12-17",
                      *           "livemode": true,
                      *           "status": "succeeded",
@@ -2007,7 +2032,7 @@ export interface operations {
                      *               "schema": "fileverity.report/1",
                      *               "id": "FV-7K2M-9QXD-4T8R"
                      *             },
-                     *             "stamped_at": 1793700130
+                     *             "stamped_at": 1798452130
                      *           },
                      *           "error": null,
                      *           "progress": null,
@@ -2017,8 +2042,8 @@ export interface operations {
                      *           "metadata": {
                      *             "order_id": "A-10492"
                      *           },
-                     *           "completed_at": 1793700131,
-                     *           "expires_at": 1794304931
+                     *           "completed_at": 1798452131,
+                     *           "expires_at": 1799056931
                      *         }
                      *       ],
                      *       "has_more": false,
@@ -2114,7 +2139,7 @@ export interface operations {
                      * @example {
                      *       "id": "an_8Hk2pQ4vN9sL1xR7cW3mY6zB",
                      *       "object": "analysis",
-                     *       "created": 1793700120,
+                     *       "created": 1798452120,
                      *       "model": "vereye-2-2026-12-17",
                      *       "livemode": true,
                      *       "status": "succeeded",
@@ -2137,7 +2162,7 @@ export interface operations {
                      *           "schema": "fileverity.report/1",
                      *           "id": "FV-7K2M-9QXD-4T8R"
                      *         },
-                     *         "stamped_at": 1793700130
+                     *         "stamped_at": 1798452130
                      *       },
                      *       "error": null,
                      *       "progress": null,
@@ -2147,8 +2172,8 @@ export interface operations {
                      *       "metadata": {
                      *         "order_id": "A-10492"
                      *       },
-                     *       "completed_at": 1793700131,
-                     *       "expires_at": 1794304931
+                     *       "completed_at": 1798452131,
+                     *       "expires_at": 1799056931
                      *     }
                      */
                     "application/json": components["schemas"]["Analysis"];
@@ -2355,7 +2380,7 @@ export interface operations {
                      * @example {
                      *       "id": "an_8Hk2pQ4vN9sL1xR7cW3mY6zB",
                      *       "object": "analysis",
-                     *       "created": 1793700120,
+                     *       "created": 1798452120,
                      *       "model": "vereye-2-2026-12-17",
                      *       "livemode": true,
                      *       "status": "succeeded",
@@ -2378,7 +2403,7 @@ export interface operations {
                      *           "schema": "fileverity.report/1",
                      *           "id": "FV-7K2M-9QXD-4T8R"
                      *         },
-                     *         "stamped_at": 1793700130
+                     *         "stamped_at": 1798452130
                      *       },
                      *       "error": null,
                      *       "progress": null,
@@ -2388,8 +2413,8 @@ export interface operations {
                      *       "metadata": {
                      *         "order_id": "A-10492"
                      *       },
-                     *       "completed_at": 1793700131,
-                     *       "expires_at": 1794304931
+                     *       "completed_at": 1798452131,
+                     *       "expires_at": 1799056931
                      *     }
                      */
                     "application/json": components["schemas"]["Analysis"];
@@ -2480,7 +2505,7 @@ export interface operations {
                      * @example {
                      *       "id": "an_8Hk2pQ4vN9sL1xR7cW3mY6zB",
                      *       "object": "analysis",
-                     *       "created": 1793700120,
+                     *       "created": 1798452120,
                      *       "model": "vereye-2-2026-12-17",
                      *       "livemode": true,
                      *       "status": "canceled",
@@ -2502,7 +2527,7 @@ export interface operations {
                      *         "credits": 0
                      *       },
                      *       "metadata": null,
-                     *       "completed_at": 1793700135,
+                     *       "completed_at": 1798452135,
                      *       "expires_at": null
                      *     }
                      */
@@ -3182,7 +3207,7 @@ export interface operations {
                      * @example {
                      *       "id": "idet_8Hk2pQ4vN9sL1xR7cW3mY6zB",
                      *       "object": "image.detection",
-                     *       "created": 1794096000,
+                     *       "created": 1798416000,
                      *       "model": "vereye-2-detect-2026-12-17",
                      *       "livemode": true,
                      *       "verdict": "ai_generated",
@@ -4217,7 +4242,7 @@ export interface operations {
                      * @example {
                      *       "id": "tdet_8Hk2pQ4vN9sL1xR7cW3mY6zB",
                      *       "object": "text.detection",
-                     *       "created": 1793664000,
+                     *       "created": 1798416000,
                      *       "model": "veread-1-text-2026-12-17",
                      *       "livemode": true,
                      *       "language": "en",
